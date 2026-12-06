@@ -19,7 +19,9 @@ env:
 
 jobs:
   Build:
-    runs-on: ubuntu-latest
+    # 固定 ubuntu-24.04(noble)：ImmortalWrt init_build_environment.sh 的 OS 白名单含 noble，
+    # 但不支持 ubuntu-latest 当前解析到的 26.04；ubuntu-20.04 镜像已于 2025-04-15 被 GitHub 移除。
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Check Server Performance(检查服务器性能)
