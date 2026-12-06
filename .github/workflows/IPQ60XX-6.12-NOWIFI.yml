@@ -88,7 +88,8 @@ jobs:
       if: env.CACHE_TOOLCHAIN == 'true'
       uses: HiGarfield/cachewrtbuild@main
       with:
-        ccache: false
+        # 缓存 OpenWrt 默认 .ccache 目录（rules.mk: CCACHE_DIR=$(TOPDIR)/.ccache），跨运行复用编译缓存
+        ccache: true
         mixkey: ${{ env.SOURCE_REPO }}-${{ env.REPO_BRANCH }}-${{ env.DEVICE_TARGET }}-${{ env.DEVICE_SUBTARGET }}
         prefix: ${{ env.OPENWRT_PATH }}
     
@@ -105,6 +106,14 @@ jobs:
         chmod +x $DIY_SCRIPT
         cd $OPENWRT_PATH
         $GITHUB_WORKSPACE/$DIY_SCRIPT
+
+    - name: Cache DL Packages(缓存下载源码包)
+      uses: actions/cache@v4
+      with:
+        path: ${{ env.OPENWRT_PATH }}/dl
+        key: dl-${{ env.SOURCE_REPO }}-${{ env.REPO_BRANCH }}-${{ hashFiles('configs/ipq60xx-6.12-nowifi.config', 'feeds/6.12.txt', 'diy-mini.sh') }}
+        restore-keys: |
+          dl-${{ env.SOURCE_REPO }}-${{ env.REPO_BRANCH }}-
 
     - name: Download DL Package(下载DL软件包)
       run: |
