@@ -17,7 +17,7 @@ function git_sparse_clone() {
 }
 
 # 添加额外插件
-git clone --depth=1 https://github.com/sirpdboy/luci-app-adguardhome package/luci-app-adguardhome
+git clone --depth=1 https://github.com/kenzok78/luci-app-adguardhome package/luci-app-adguardhome
 git clone --depth=1 https://github.com/EasyTier/luci-app-easytier package/luci-app-easytier
 # 添加 helloworld feed
 # git clone --depth=1 https://github.com/fw876/helloworld package/helloworld
