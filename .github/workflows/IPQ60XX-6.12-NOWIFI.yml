@@ -171,6 +171,9 @@ jobs:
       with:
         name: R${{ env.DATE }} for ${{ env.FIRMWARE_TAG }}
         allowUpdates: true
+        # 每次发布删除本次未产出的旧资产，避免固定 tag 滚动更新时残留历史设备固件
+        # （如已不再编译的 8devices_mango-dvk、旧 initramfs/通用 manifest）
+        removeArtifacts: true
         tag: ${{ env.FIRMWARE_TAG }}
         token: ${{ secrets.GITHUB_TOKEN }}
         artifacts: ${{ env.FIRMWARE_PATH }}/*
