@@ -120,8 +120,10 @@ jobs:
         cd $OPENWRT_PATH
         make defconfig
         make download -j8
-        find dl -size -1024c -exec ls -l {} \;
-        find dl -size -1024c -exec rm -f {} \;
+        # 仅清理 dl 顶层未下载完整的源码包；切勿递归删除 dl/go-mod-cache，
+        # 否则缓存恢复后会删掉 Go 模块的 go.mod/go.sum/小型 .go，导致 sing-box 等编译报 no required module provides package
+        find dl -maxdepth 1 -type f -size -1024c -exec ls -l {} \;
+        find dl -maxdepth 1 -type f -size -1024c -exec rm -f {} \;
 
     - name: Compile Firmware(开始编译固件)
       id: compile
