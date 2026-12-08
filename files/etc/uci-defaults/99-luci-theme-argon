@@ -1,0 +1,29 @@
+#!/bin/sh
+# 首次开机把 LuCI 默认主题锁定为 Argon 3.x。
+# Argon 自带的 30_luci-theme-argon 也会设置 mediaurlbase，但如果构建里有其它主题
+# （design/bootstrap 等）的 uci-defaults 按字母序排在它后面，就会被抢回去。
+# 这里用 99_ 前缀兜住：只在当前仍是内置默认主题（或为空）时改写，
+# 用户之后自己换过的主题不会被每次升级覆盖。
+
+cur="$(uci -q get luci.main.mediaurlbase)"
+case "$cur" in
+	""|/luci-static/design|/luci-static/bootstrap|/luci-static/material|/luci-static/openwrt2020)
+		uci -q batch <<-EOF
+			set luci.themes.Argon=/luci-static/argon
+			set luci.main.mediaurlbase=/luci-static/argon
+			commit luci
+		EOF
+		;;
+esac
+
+# 手机优先的默认值：登录页居中卡片、关闭在线壁纸、跟随系统深浅色。
+# 只在配置项还没有被写过的情况下落值，保留用户已有选择。
+if uci -q get argon.@global[0] >/dev/null; then
+	uci -q get argon.@global[0].login_style   >/dev/null || uci -q set argon.@global[0].login_style='centered'
+	uci -q get argon.@global[0].online_wallpaper >/dev/null || uci -q set argon.@global[0].online_wallpaper='none'
+	uci -q get argon.@global[0].mode          >/dev/null || uci -q set argon.@global[0].mode='normal'
+	uci -q get argon.@global[0].main_background >/dev/null || uci -q set argon.@global[0].main_background='0'
+	uci -q commit argon
+fi
+
+exit 0
