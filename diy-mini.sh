@@ -39,9 +39,14 @@ git clone --depth=1 https://github.com/EasyTier/luci-app-easytier package/luci-a
 ./scripts/feeds install -a
 
 # ===== Argon 3.x 主题 =====
-# 必须放在 feeds install 之后：feeds install -a 会把 luci-app-argon-config 重新链接进
-# package/feeds/luci/，与 v3 内置的 Argon Config 抢同一批文件，导致编译报冲突/覆盖。
-# v3 已把主题与设置页合并为单个包 luci-theme-argon，不要再装旧的 luci-app-argon-config。
+# 1) 这里必须排在 feeds install -a 之后，且要先干掉 feeds 自带的旧版主题：
+#    LiBwrt 的 luci feed 里已经有 luci-theme-argon 2.4.3，buildroot 扫描时会同时看到
+#    feeds/luci/themes/luci-theme-argon 和 package/luci-theme-argon，同名的前者会静默
+#    胜出（日志里表现为 make -C feeds/luci/themes/luci-theme-argon compile），
+#    结果编进固件的是旧版、我们的 3.x 白克隆。
+# 2) v3 已把主题与设置页合并为单个包，feeds 里的旧 luci-app-argon-config 也一并清掉。
+rm -rf package/feeds/luci/luci-theme-argon
+rm -rf feeds/luci/themes/luci-theme-argon
 rm -rf package/feeds/luci/luci-app-argon-config
 rm -rf feeds/luci/applications/luci-app-argon-config
 git clone --depth=1 https://github.com/jerrykuku/luci-theme-argon package/luci-theme-argon
