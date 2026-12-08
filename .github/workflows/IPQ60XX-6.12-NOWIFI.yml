@@ -3,7 +3,8 @@ name: IPQ60XX-6.12-NOWIFI
 on:
   workflow_dispatch:
   schedule:
-    - cron: 0 19 * * *
+    # 每周一次：UTC 周日 19:00 = 北京时间周一 03:00
+    - cron: 0 19 * * 0
 
 env:
   REPO_URL: https://github.com/LiBwrt/LibWrt.git
